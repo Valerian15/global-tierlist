@@ -1,7 +1,7 @@
 // The main page: the global tier list, kept current over Server-Sent Events
 // with polling as a fallback.
 
-import { apiUrl, requestJson, toneFor, el, prefersReducedMotion } from './common.js';
+import { apiUrl, requestJson, toneFor, el, prefersReducedMotion, renderHost } from './common.js';
 
 // Tells js/watchdog.js that the page script arrived and is running.
 window.tierlistStarted = true;
@@ -385,6 +385,7 @@ async function start() {
     const response = await requestJson('/api/config');
     if (!response.ok || !response.data) throw new Error('bad answer');
     transport = response.data.live === 'ws' ? 'ws' : 'sse';
+    renderHost($('host'), response.data.host);
     if (response.data.voteUrl) showJoin(response.data.voteUrl);
     connect();
   } catch {

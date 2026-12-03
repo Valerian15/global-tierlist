@@ -41,6 +41,28 @@ test('config rejects duplicates and unusable input', () => {
   assert.throws(() => parseConfig(null), /JSON object/);
 });
 
+test('config keeps the optional host block and refuses unsafe logo paths', () => {
+  const base = { title: 'T', tiers: ['S', 'F'], items: ['A'] };
+  assert.equal(parseConfig(base).host, null);
+  assert.equal(parseConfig({ ...base, host: { name: '', organisation: '', logo: '' } }).host, null);
+  assert.deepEqual(parseConfig({ ...base, host: { name: ' Ústav ', logo: 'img/logo.svg' } }).host, {
+    name: 'Ústav',
+    organisation: '',
+    logo: 'img/logo.svg',
+  });
+  for (const logo of ['logo.svg', 'logo.v2.png', 'img/praf-uk.white.svg']) {
+    assert.equal(parseConfig({ ...base, host: { logo } }).host.logo, logo);
+  }
+  // The host line is decoration: it must not invalidate forms that are already open.
+  assert.equal(parseConfig({ ...base, host: { name: 'Ústav' } }).version, parseConfig(base).version);
+  for (const logo of ['https://example.org/a.svg', '//example.org/a.svg', '../a.svg', 'img/../../a.svg', '/a.svg', '.hidden/a.svg', 'img/.a.svg', 'img/a.html', 'javascript:alert(1)']) {
+    assert.throws(() => parseConfig({ ...base, host: { logo } }), /host\.logo/, logo);
+  }
+  assert.throws(() => parseConfig({ ...base, host: 'Ústav' }), /host/);
+  assert.throws(() => parseConfig({ ...base, host: { name: 'x'.repeat(161) } }), /host\.name/);
+  assert.throws(() => parseConfig({ ...base, host: { name: 5 } }), /host\.name/);
+});
+
 test('validatePlacements accepts a complete tier list', () => {
   const result = validatePlacements(config, { jablko: 'S', hruska: 'F', sliva: 'B' });
   assert.equal(result.ok, true);

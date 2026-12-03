@@ -121,6 +121,7 @@ function createApp(options = {}) {
     tiers: config.tiers,
     items: config.items,
     requireAll: config.requireAll,
+    host: config.host,
     version: config.version,
     live: 'sse',
     voteUrl: publicUrl ? `${publicUrl}/hlasovat.html` : null,

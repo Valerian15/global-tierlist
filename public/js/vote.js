@@ -1,7 +1,7 @@
 // The fill-out page. Every load is a fresh, empty tier list with its own
 // submission id. Tap an item, then tap a tier.
 
-import { requestJson, plural, toneFor, el, prefersReducedMotion } from './common.js';
+import { requestJson, plural, toneFor, el, prefersReducedMotion, renderHost } from './common.js';
 
 // Tells js/watchdog.js that the page script arrived and is running.
 window.tierlistStarted = true;
@@ -77,6 +77,7 @@ function scrollIntoSight(node) {
 function build() {
   document.title = `${config.title}: zostav svoj rebríček`;
   dom.title.textContent = config.title;
+  renderHost($('host'), config.host);
   const best = config.tiers[0];
   const worst = config.tiers[config.tiers.length - 1];
   dom.lede.textContent = `Každú položku zaraď do jednej úrovne. ${best} je najlepšie, ${worst} najhoršie.`;

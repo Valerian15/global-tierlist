@@ -55,3 +55,23 @@ export function el(tag, attributes = {}, ...children) {
 
 export const prefersReducedMotion = () =>
   window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Fills the "who runs this" line above the title from the config.
+export function renderHost(node, host) {
+  if (!node) return;
+  node.replaceChildren();
+  if (!host || (!host.name && !host.organisation && !host.logo)) {
+    node.hidden = true;
+    return;
+  }
+  if (host.logo) {
+    const logo = el('img', { class: 'host-logo', src: host.logo, alt: '' });
+    logo.addEventListener('error', () => logo.remove());
+    node.append(logo);
+  }
+  const text = el('span', { class: 'host-text' });
+  if (host.name) text.append(el('span', { class: 'host-name' }, host.name));
+  if (host.organisation) text.append(el('span', { class: 'host-organisation' }, host.organisation));
+  node.append(text);
+  node.hidden = false;
+}

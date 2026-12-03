@@ -64,6 +64,7 @@ test('config endpoint describes the list', async (t) => {
   assert.deepEqual(config.tiers, ['S', 'A', 'B', 'C', 'D', 'E', 'F']);
   assert.deepEqual(config.items.map((item) => item.id), ['jablko', 'hruska', 'slivka']);
   assert.equal(config.voteUrl, 'https://example.org/hlasovat.html');
+  assert.equal(config.host, null);
 });
 
 test('submissions are averaged into the global tier list', async (t) => {

@@ -1,5 +1,10 @@
 {
   "title": "Rebríček slovenských jedál",
+  "host": {
+    "name": "Ústav európskeho práva",
+    "organisation": "Právnická fakulta Univerzity Komenského v Bratislave",
+    "logo": ""
+  },
   "tiers": ["S", "A", "B", "C", "D", "E", "F"],
   "requireAll": true,
   "items": [

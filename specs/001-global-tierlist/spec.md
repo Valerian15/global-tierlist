@@ -48,6 +48,7 @@ The organiser can wipe all votes before the real event and download the raw vote
 - **FR-007** All visitor-facing text is Slovak.
 - **FR-008** The pages work when served by the app server (same origin) and when hosted as static files elsewhere (for example GitHub Pages) with the API address set in `public/js/config.js`.
 - **FR-009** The server rejects malformed submissions, oversized bodies and floods from a single address.
+- **FR-010** The pages carry the organiser's identity: an optional `host` block in `config/items.json` (name, organisation, logo file inside `public/`) is shown above the title, and the visual theme is the European flag (blue page, ring of twelve gold stars behind the tier ladder). The logo path must stay inside `public/`; no third-party emblem is bundled.
 
 ## Out of scope
 

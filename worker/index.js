@@ -91,6 +91,7 @@ function publicConfig(env) {
     tiers: config.tiers,
     items: config.items,
     requireAll: config.requireAll,
+    host: config.host,
     version: config.version,
     live: 'ws',
     voteUrl: publicUrl ? `${publicUrl}/hlasovat.html` : null,

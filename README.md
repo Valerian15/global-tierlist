@@ -26,16 +26,26 @@ Edit `config/items.json`, then publish again (`npx wrangler deploy`, or restart 
 ```json
 {
   "title": "Rebríček slovenských jedál",
+  "host": {
+    "name": "Ústav európskeho práva",
+    "organisation": "Právnická fakulta Univerzity Komenského v Bratislave",
+    "logo": ""
+  },
   "tiers": ["S", "A", "B", "C", "D", "E", "F"],
   "requireAll": true,
   "items": ["Bryndzové halušky", "Kapustnica"]
 }
 ```
 
+- `host` is the line above the title that says who runs the tier list. Every part is optional; leave the block out to hide the line.
+- `host.logo` shows an emblem next to that line. Put the image file into `public/img/` and write its path, for example `"img/logo.svg"` (svg, png, webp or jpg). The page is blue, so a white or light version of the emblem works best. Only use an emblem you have the right to use; none is bundled.
+
 - `tiers` are listed best first. Remove `"E"` for the classic S, A, B, C, D, F.
 - `requireAll: true` means a person must place every item before sending. With `false`, unplaced items are skipped and do not affect the average.
 - An item can also be written as `{ "id": "halusky", "label": "Bryndzové halušky" }`. Votes are stored by id, so an explicit id lets you fix a typo in the label without losing votes.
 - After changing the list, wipe the old votes on the admin page. Votes for removed items are ignored.
+
+The look follows the European flag: a blue page (`#003399`) with the ring of twelve gold stars behind the tier ladder. The colours are the `--eu-blue` and `--eu-gold` variables at the top of `public/css/style.css`, the stars are `public/img/eu-stars.svg`.
 
 ## How the average works
 

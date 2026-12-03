@@ -1,6 +1,7 @@
 /* Global Tierlist. One stylesheet for the fill-out page, the main page and
-   the admin page. The tier ladder is the one loud element: seven saturated
-   key blocks running hot to cool. Everything around it stays quiet. */
+   the admin page. The page itself is the European flag: reflex blue, with the
+   ring of twelve gold stars behind the tier ladder. Rows are a thin veil so
+   the stars show through; the key blocks and the item chips stay solid. */
 
 @font-face {
   font-family: 'Bricolage Grotesque';
@@ -23,30 +24,33 @@
 }
 
 :root {
-  --paper: #f1f3f8;
+  /* The two colours of the European flag. */
+  --eu-blue: #003399;
+  --eu-blue-deep: #00226b;
+  --eu-gold: #ffcc00;
+
   --surface: #ffffff;
   --ink: #14213d;
   --muted: #535e78;
-  --line: #c9d0de;
-  --focus: #0b57d0;
   --danger: #b3261e;
-  --live: #137843;
 
-  /* Tier colours, best to worst, each with a pale tint for its row. */
+  /* Text and lines straight on the blue page. Light cards switch these back. */
+  --text: #ffffff;
+  --text-muted: #c9d6f7;
+  --line: rgba(255, 255, 255, 0.45);
+  --error: #ffc2bb;
+  --focus: var(--eu-gold);
+  --disabled-fill: rgba(255, 255, 255, 0.14);
+  --disabled-text: #c9d6f7;
+
+  /* Tier colours, best to worst. */
   --tone-0: #ff6b6b;
-  --tint-0: #ffe4e4;
   --tone-1: #ff9f45;
-  --tint-1: #ffecdb;
   --tone-2: #ffd23f;
-  --tint-2: #fff6d6;
   --tone-3: #a5d86a;
-  --tint-3: #ecf7df;
   --tone-4: #4fd1b0;
-  --tint-4: #dcf6ef;
   --tone-5: #6fa8ff;
-  --tint-5: #e2edff;
   --tone-6: #b39dff;
-  --tint-6: #eeeaff;
 
   --key-size: 56px;
   --gutter: 16px;
@@ -66,6 +70,7 @@ html {
   /* A downward swipe at the top must not reload the page and wipe a
      half-filled tier list. */
   overscroll-behavior-y: contain;
+  background: var(--eu-blue);
 }
 
 body {
@@ -73,8 +78,8 @@ body {
   padding: 0 var(--gutter) 40px;
   padding-left: max(var(--gutter), env(safe-area-inset-left));
   padding-right: max(var(--gutter), env(safe-area-inset-right));
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--eu-blue);
+  color: var(--text);
   font-family: var(--font);
   font-size: 1rem;
   font-weight: 500;
@@ -96,16 +101,84 @@ p {
   margin: 0;
 }
 
+/* Light cards on the blue page: dark text and a blue focus ring. */
+.join,
+.notice,
+.admin-form {
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --line: #c9d0de;
+  --error: var(--danger);
+  --focus: #0b57d0;
+  --disabled-fill: #e8ebf2;
+  --disabled-text: #5f6a84;
+  background: var(--surface);
+  color: var(--ink);
+}
+
 /* ---------- masthead ---------- */
 
 .masthead {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 28px 0 20px;
+  padding: 18px 0 16px;
+}
+
+/* Only the admin page has the small ring of stars next to its title. */
+.page-admin .masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.masthead-text {
+  min-width: 0;
+}
+
+/* The small ring of stars on pages without a ladder (the admin page). */
+.flag {
+  display: block;
+  width: clamp(64px, 19vw, 104px);
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+}
+
+.host {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  line-height: 1.25;
+}
+
+.host-logo {
+  flex: none;
+  width: auto;
+  height: 44px;
+  max-width: 96px;
+  object-fit: contain;
+}
+
+.host-text {
+  display: grid;
+  min-width: 0;
+}
+
+.host-name {
+  color: var(--eu-gold);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.host-organisation {
+  color: var(--text-muted);
+  font-size: 0.875rem;
 }
 
 .masthead h1 {
-  font-size: clamp(1.875rem, 5.2vw, 3.5rem);
+  font-size: clamp(1.75rem, 5.2vw, 3.5rem);
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.025em;
@@ -113,10 +186,10 @@ p {
 }
 
 .lede {
-  margin-top: 10px;
+  margin-top: 8px;
   max-width: 34em;
-  color: var(--muted);
-  font-size: 1.0625rem;
+  color: var(--text-muted);
+  font-size: 1rem;
 }
 
 main {
@@ -125,7 +198,7 @@ main {
 }
 
 .page-vote {
-  --key-size: 48px;
+  --key-size: 44px;
 }
 
 .page-vote .masthead,
@@ -135,26 +208,65 @@ main {
   max-width: 720px;
 }
 
+/* Phones: keep the whole ladder above the tier picker on the first screen. */
+@media (max-width: 599px) {
+  :root {
+    --gutter: 12px;
+  }
+
+  .page-vote {
+    --key-size: 42px;
+  }
+
+  .page-vote .masthead {
+    padding: 14px 0 12px;
+  }
+
+  .page-vote .masthead h1 {
+    font-size: 1.625rem;
+  }
+
+  .page-vote .lede {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+}
+
 /* ---------- the tier ladder ---------- */
 
 .ladder {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: 4px;
   border-radius: 14px;
   overflow: hidden;
 }
 
+/* The ring of stars sits behind the rows, centred on the part of the ladder
+   that holds the items, like on the flag. */
+.ladder::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 var(--key-size);
+  z-index: -1;
+  background: url('../img/eu-stars.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+
 .tier {
   display: grid;
   grid-template-columns: var(--key-size) minmax(0, 1fr);
   min-height: var(--key-size);
-  background: var(--tint);
+  background: rgba(255, 255, 255, 0.11);
 }
 
 .tier-key {
   display: grid;
   place-items: center;
   background: var(--tone);
+  color: var(--ink);
   font-size: calc(var(--key-size) * 0.5);
   font-weight: 800;
   line-height: 1;
@@ -174,41 +286,34 @@ main {
 .tier[data-tone='0'],
 .picker-tier[data-tone='0'] {
   --tone: var(--tone-0);
-  --tint: var(--tint-0);
 }
 .tier[data-tone='1'],
 .picker-tier[data-tone='1'] {
   --tone: var(--tone-1);
-  --tint: var(--tint-1);
 }
 .tier[data-tone='2'],
 .picker-tier[data-tone='2'] {
   --tone: var(--tone-2);
-  --tint: var(--tint-2);
 }
 .tier[data-tone='3'],
 .picker-tier[data-tone='3'] {
   --tone: var(--tone-3);
-  --tint: var(--tint-3);
 }
 .tier[data-tone='4'],
 .picker-tier[data-tone='4'] {
   --tone: var(--tone-4);
-  --tint: var(--tint-4);
 }
 .tier[data-tone='5'],
 .picker-tier[data-tone='5'] {
   --tone: var(--tone-5);
-  --tint: var(--tint-5);
 }
 .tier[data-tone='6'],
 .picker-tier[data-tone='6'] {
   --tone: var(--tone-6);
-  --tint: var(--tint-6);
 }
 
 .tier.is-drop-target {
-  box-shadow: inset 0 0 0 3px var(--ink);
+  box-shadow: inset 0 0 0 3px var(--eu-gold);
 }
 
 /* ---------- items ---------- */
@@ -225,10 +330,10 @@ main {
   min-height: 44px;
   margin: 0;
   padding: 8px 12px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--eu-blue-deep);
   border-radius: 9px;
   background: var(--surface);
-  box-shadow: 0 2px 0 var(--ink);
+  box-shadow: 0 2px 0 var(--eu-blue-deep);
   color: var(--ink);
   font: inherit;
   font-weight: 600;
@@ -243,10 +348,10 @@ button.item {
   touch-action: manipulation;
 }
 
+/* The item in hand: gold, with a gold ring that stands out on the blue row. */
 button.item.is-selected {
-  background: var(--ink);
-  color: #fff;
-  box-shadow: 0 2px 0 var(--focus);
+  background: var(--eu-gold);
+  box-shadow: 0 0 0 3px var(--eu-gold);
 }
 
 button.item.is-dragging {
@@ -256,14 +361,14 @@ button.item.is-dragging {
 /* ---------- unplaced pool ---------- */
 
 .pool {
-  margin-top: 20px;
-  padding: 14px;
+  margin-top: 12px;
+  padding: 12px;
   border: 1.5px dashed var(--line);
   border-radius: 14px;
 }
 
 .pool.is-drop-target {
-  border-color: var(--ink);
+  border-color: var(--eu-gold);
   border-style: solid;
 }
 
@@ -283,7 +388,7 @@ button.item.is-dragging {
 }
 
 .pool-empty {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 /* ---------- buttons ---------- */
@@ -307,8 +412,10 @@ button.item.is-dragging {
 
 .button-primary {
   min-height: 56px;
-  background: var(--ink);
-  color: #fff;
+  border-color: var(--eu-blue-deep);
+  background: var(--eu-gold);
+  box-shadow: 0 3px 0 var(--eu-blue-deep);
+  color: var(--ink);
   font-size: 1.125rem;
   font-weight: 800;
 }
@@ -319,16 +426,17 @@ button.item.is-dragging {
 }
 
 .button:disabled {
-  border-color: #a8b1c4;
-  background: #a8b1c4;
-  color: #fff;
+  border-color: var(--line);
+  background: var(--disabled-fill);
+  box-shadow: none;
+  color: var(--disabled-text);
   cursor: not-allowed;
 }
 
 /* ---------- sending ---------- */
 
 .send {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 .send .button-primary {
@@ -337,12 +445,12 @@ button.item.is-dragging {
 
 .send-hint {
   margin-bottom: 10px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .send-error {
   margin-top: 12px;
-  color: var(--danger);
+  color: var(--error);
   font-weight: 600;
 }
 
@@ -364,6 +472,16 @@ button.item.is-dragging {
   padding: 8px 0 24px;
 }
 
+/* With the ladder gone, the ring of stars moves under the thank-you. */
+.done::after {
+  content: '';
+  display: block;
+  width: min(64vw, 260px);
+  aspect-ratio: 1;
+  margin: 36px auto 0;
+  background: url('../img/eu-stars.svg') center / contain no-repeat;
+}
+
 .done h2 {
   font-size: clamp(1.5rem, 4.6vw, 2.25rem);
   font-weight: 800;
@@ -379,15 +497,13 @@ button.item.is-dragging {
 .done p {
   margin: 12px 0 24px;
   max-width: 30em;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 1.0625rem;
 }
 
 .notice {
   padding: 16px;
-  border: 1.5px solid var(--ink);
   border-radius: 14px;
-  background: var(--surface);
 }
 
 .notice .button {
@@ -410,9 +526,10 @@ button.item.is-dragging {
   padding: 14px 12px;
   padding: 14px max(12px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom))
     max(12px, env(safe-area-inset-left));
+  border-top: 3px solid var(--eu-gold);
   border-radius: 18px 18px 0 0;
-  background: var(--ink);
-  box-shadow: 0 -10px 30px rgba(20, 33, 61, 0.28);
+  background: var(--eu-blue-deep);
+  box-shadow: 0 -10px 30px rgba(0, 16, 60, 0.4);
   color: #fff;
 }
 
@@ -521,35 +638,35 @@ button.item.is-dragging {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .live-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #a8b1c4;
+  background: #8fa3d9;
 }
 
 .live[data-state='live'] {
-  color: var(--live);
+  color: #8ff0b8;
 }
 
 .live[data-state='live'] .live-dot {
-  background: var(--live);
+  background: #4be38e;
   animation: pulse 2s ease-out infinite;
 }
 
 .live[data-state='offline'] .live-dot {
-  background: #d98200;
+  background: #ff9f45;
 }
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(19, 120, 67, 0.45);
+    box-shadow: 0 0 0 0 rgba(75, 227, 142, 0.55);
   }
   100% {
-    box-shadow: 0 0 0 10px rgba(19, 120, 67, 0);
+    box-shadow: 0 0 0 10px rgba(75, 227, 142, 0);
   }
 }
 
@@ -570,7 +687,7 @@ button.item.is-dragging {
 
 .empty {
   margin-bottom: 16px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
 }
 
@@ -579,10 +696,8 @@ button.item.is-dragging {
   justify-items: start;
   gap: 12px;
   padding: 18px;
-  border: 1.5px solid var(--ink);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: 0 3px 0 var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--eu-blue-deep);
 }
 
 .join-qr {
@@ -616,7 +731,7 @@ button.item.is-dragging {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--ink);
+  color: inherit;
   font-weight: 600;
   text-underline-offset: 3px;
 }
@@ -632,6 +747,23 @@ button.item.is-dragging {
     --key-size: 64px;
   }
 
+  .masthead {
+    padding: 22px 0 18px;
+  }
+
+  .host-name {
+    font-size: clamp(1.0625rem, 1.3vw, 1.375rem);
+  }
+
+  .host-organisation {
+    font-size: clamp(0.9375rem, 1.05vw, 1.125rem);
+  }
+
+  .host-logo {
+    height: clamp(48px, 4.4vw, 72px);
+    max-width: 160px;
+  }
+
   .board {
     grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 340px);
     align-items: start;
@@ -640,7 +772,7 @@ button.item.is-dragging {
 
   /* Size the rows so the whole ladder fits one projector screen. */
   .page-global .ladder {
-    --key-size: clamp(56px, min(6.4vw, calc((100vh - 250px) / var(--tier-count, 7))), 104px);
+    --key-size: clamp(52px, min(6.4vw, calc((100vh - 280px) / var(--tier-count, 7))), 104px);
   }
 
   .join {
@@ -654,13 +786,13 @@ button.item.is-dragging {
 
   .page-global .item {
     min-height: 0;
-    padding: clamp(8px, 0.8vw, 14px) clamp(12px, 1.2vw, 20px);
+    padding: clamp(6px, 0.65vw, 14px) clamp(12px, 1.2vw, 20px);
     font-size: clamp(1.0625rem, 1.45vw, 1.625rem);
   }
 
   .page-global .tier-items {
     gap: clamp(8px, 0.8vw, 14px);
-    padding: clamp(10px, 1vw, 16px);
+    padding: clamp(6px, 0.7vw, 16px) clamp(10px, 1vw, 16px);
   }
 }
 
@@ -671,9 +803,7 @@ button.item.is-dragging {
   gap: 8px;
   margin-bottom: 24px;
   padding: 18px;
-  border: 1.5px solid var(--ink);
-  border-radius: 14px;
-  background: var(--surface);
+  border-radius: 18px;
 }
 
 .admin-form label {
@@ -689,7 +819,7 @@ button.item.is-dragging {
 }
 
 .field-hint {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 0.9375rem;
 }
 

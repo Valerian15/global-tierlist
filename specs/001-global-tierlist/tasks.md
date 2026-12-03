@@ -30,3 +30,5 @@
 - [x] T044 GitHub Pages workflow that points the pages at the Worker
 - [ ] T050 Replace the placeholder items with the real list (waiting for the organiser)
 - [x] T051 Deploy to Cloudflare and publish the pages on GitHub Pages
+- [x] T052 European flag theme and the optional `host` line (FR-010)
+- [ ] T053 Add the organiser's official emblem as `host.logo` and confirm the exact institute name (waiting for the organiser)

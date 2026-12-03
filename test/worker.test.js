@@ -89,6 +89,7 @@ test('Cloudflare Worker', { skip: hasWrangler ? false : 'wrangler is not install
     assert.equal(answer.live, 'ws');
     assert.equal(answer.version, config.version);
     assert.equal(answer.items.length, config.items.length);
+    assert.deepEqual(answer.host, config.host);
   });
 
   await t.test('pages are served', async () => {
