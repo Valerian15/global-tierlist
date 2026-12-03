@@ -13,7 +13,7 @@ A person scans the QR code and lands on a fresh fill-out page listing all items.
 
 **Acceptance**
 1. Given a fresh scan, when the page loads, then all items are unplaced and no earlier answers are shown.
-2. Given an item is tapped, when a tier is tapped, then the item moves to that tier. It can be moved again or returned to the unplaced pool.
+2. Given the form is open, then the first unplaced item is already selected, and tapping a tier places it and selects the next one. Any item can be tapped to move it or return it to the unplaced pool.
 3. Given unplaced items remain, then the send button is disabled and says how many are left.
 4. Given everything is placed, when the person sends it, then they see a confirmation and a link to the main page.
 5. Given sending fails (no signal), then the tier list stays on screen with a retry button, and a retry never counts twice.
@@ -59,5 +59,6 @@ The organiser can wipe all votes before the real event and download the raw vote
 
 - Seven tiers including E. Remove one line in the config to get S, A, B, C, D, F.
 - Every item must be placed before sending (`requireAll: true`).
-- Placement is tap item, then tap tier. Mouse users can also drag.
+- Placement is one tap per item: the form holds one item at a time and asks for its tier. Tapping a placed item moves it. Mouse users can also drag.
+- A half-filled form survives the back button. A sent one always starts fresh.
 - Placeholder items ship in the config until the real list arrives.

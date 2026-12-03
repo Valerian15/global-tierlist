@@ -29,4 +29,4 @@
 - [x] T043 Cloudflare backend: `worker/index.js` (Worker + Durable Object), `wrangler.jsonc`, WebSocket live channel in `js/global.js`, tests against `wrangler dev`
 - [x] T044 GitHub Pages workflow that points the pages at the Worker
 - [ ] T050 Replace the placeholder items with the real list (waiting for the organiser)
-- [ ] T051 Deploy to Cloudflare and publish the pages on GitHub Pages
+- [x] T051 Deploy to Cloudflare and publish the pages on GitHub Pages
