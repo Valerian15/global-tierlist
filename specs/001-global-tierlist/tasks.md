@@ -28,7 +28,8 @@
 - [x] T042 README
 - [x] T043 Cloudflare backend: `worker/index.js` (Worker + Durable Object), `wrangler.jsonc`, WebSocket live channel in `js/global.js`, tests against `wrangler dev`
 - [x] T044 GitHub Pages workflow that points the pages at the Worker
-- [ ] T050 Replace the placeholder items with the real list (waiting for the organiser)
+- [x] T050 Replace the placeholder items with the real list (first version from the organiser, 2026-12-03)
+- [x] T056 Projector page shrinks item text and row height so long labels still fit one screen
 - [x] T051 Deploy to Cloudflare and publish the pages on GitHub Pages
 - [x] T052 European flag theme and the optional `host` line (FR-010)
 - [x] T053 Add the faculty emblem as `host.logo` (white PNG from flaw.uniba.sk)

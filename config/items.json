@@ -1,5 +1,5 @@
 {
-  "title": "Rebríček slovenských jedál",
+  "title": "S kým by si prežil vianočnú katastrofu?",
   "host": {
     "name": "Ústav európskeho práva",
     "organisation": "Právnická fakulta Univerzity Komenského v Bratislave",
@@ -8,15 +8,18 @@
   "tiers": ["S", "A", "B", "C", "D", "E", "F"],
   "requireAll": true,
   "items": [
-    "Bryndzové halušky",
-    "Kapustnica",
-    "Vyprážaný syr",
-    "Segedínsky guláš",
-    "Pirohy",
-    "Zemiakové placky",
-    "Parené buchty",
-    "Šúľance s makom",
-    "Rezeň so zemiakovým šalátom",
-    "Lokše"
+    "Lovenie kapra spod práčky s Nosom",
+    "Hasenie horiaceho stromčeka so Šebestom",
+    "Evakuácia paneláka v pyžame pri −15 °C s Blažom",
+    "Vytieranie vyliatej kapustnice s Kováčikovou",
+    "Štedrý večer v zaseknutom výťahu s Belešom",
+    "Tri dni v snehovej kalamite bez wifi s Kiššovou",
+    "Pohotovosť so psom, čo zjedol zákusky aj s alobalom, so Žifčákom",
+    "Dve hodiny v zaseknutej lanovke s Dohňanským",
+    "Spoločná otrava majonézovým šalátom s Mikušovou",
+    "Videohovor so 14 príbuznými bez mikrofónu so Slobodom",
+    "Blúdenie na bežkách po tme s Krištofičovou",
+    "Pečenie medovníkov, ktoré skončí príchodom hasičov, s Peťkovou",
+    "Vezenie stromčeka cez celé mesto električkou so Švikruhom"
   ]
 }

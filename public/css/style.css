@@ -780,7 +780,9 @@ button.item.is-dragging {
 
   /* Size the rows so the whole ladder fits one projector screen. */
   .page-global .ladder {
-    --key-size: clamp(52px, min(6.4vw, calc((100vh - 320px) / var(--tier-count, 7))), 104px);
+    /* --fit (set by global.js) also lowers the rows, so empty tiers give
+       their room to the full ones. */
+    --key-size: max(40px, calc(clamp(52px, min(6.4vw, calc((100vh - 320px) / var(--tier-count, 7))), 104px) * var(--fit, 1)));
   }
 
   .join {
@@ -792,15 +794,23 @@ button.item.is-dragging {
     width: 100%;
   }
 
+  /* --fit is set by global.js: below 1 when long labels would push the
+     ladder past the bottom of the screen. */
   .page-global .item {
     min-height: 0;
-    padding: clamp(6px, 0.65vw, 14px) clamp(12px, 1.2vw, 20px);
-    font-size: clamp(1.0625rem, 1.45vw, 1.625rem);
+    padding: calc(clamp(6px, 0.65vw, 14px) * var(--fit, 1)) calc(clamp(12px, 1.2vw, 20px) * var(--fit, 1));
+    font-size: calc(clamp(1.0625rem, 1.45vw, 1.625rem) * var(--fit, 1));
   }
 
   .page-global .tier-items {
-    gap: clamp(8px, 0.8vw, 14px);
-    padding: clamp(6px, 0.7vw, 16px) clamp(10px, 1vw, 16px);
+    gap: calc(clamp(8px, 0.8vw, 14px) * var(--fit, 1));
+    padding: calc(clamp(6px, 0.7vw, 16px) * var(--fit, 1)) clamp(10px, 1vw, 16px);
+  }
+
+  /* Big screens: give the ladder more of the width. */
+  .page-global .masthead,
+  .page-global main {
+    max-width: 1680px;
   }
 }
 

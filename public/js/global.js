@@ -130,6 +130,9 @@ function render(results) {
   const current = new Set(results.items.map((item) => item.id));
   for (const id of itemNodes.keys()) if (!current.has(id)) itemNodes.delete(id);
 
+  // Settle the text size before measuring where the items end up.
+  fitToScreen();
+
   if (animate) {
     for (const [id, node] of itemNodes) {
       if (!node.isConnected) continue;
@@ -153,6 +156,42 @@ function render(results) {
   }
   firstRender = false;
 }
+
+// On a projector the whole ladder must be visible without scrolling. Long
+// labels can make it taller than the screen, so shrink the item text (down to
+// 60%) until it fits. Phones scroll anyway and keep the normal size.
+const FIT_MIN = 0.6;
+
+function fitToScreen() {
+  const root = document.body;
+  if (!window.matchMedia('(min-width: 900px)').matches) {
+    root.style.removeProperty('--fit');
+    return;
+  }
+  const target = dom.unranked.hidden ? dom.ladder : dom.unranked;
+  const room = window.innerHeight - 24;
+  const overflows = (fit) => {
+    root.style.setProperty('--fit', String(fit));
+    return target.getBoundingClientRect().bottom + window.scrollY > room;
+  };
+  if (!overflows(1)) return;
+  if (overflows(FIT_MIN)) return;
+  let fits = FIT_MIN;
+  let tooBig = 1;
+  for (let step = 0; step < 7; step += 1) {
+    const middle = (fits + tooBig) / 2;
+    if (overflows(middle)) tooBig = middle;
+    else fits = middle;
+  }
+  root.style.setProperty('--fit', fits.toFixed(3));
+}
+
+let fitTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(fitToScreen, 150);
+});
+if (document.fonts) document.fonts.ready.then(fitToScreen);
 
 function setLive(state) {
   if (dom.live.dataset.state === state) return;
