@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F1F3F8">
+  <title>Spoločný rebríček</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-global">
+  <header class="masthead">
+    <h1 id="title">Spoločný rebríček</h1>
+    <p class="status">
+      <span id="count">Načítavam…</span>
+      <span class="live" id="live" data-state="waiting"><span class="live-dot" aria-hidden="true"></span><span id="live-text">Pripájam sa…</span></span>
+    </p>
+  </header>
+
+  <main class="board">
+    <div class="board-main">
+      <p class="empty" id="empty" hidden>Zatiaľ tu nič nie je. Naskenuj kód a pošli prvý rebríček.</p>
+      <section class="ladder" id="ladder" aria-label="Spoločný rebríček"></section>
+      <section class="pool" id="unranked" aria-labelledby="unranked-title" hidden>
+        <h2 id="unranked-title">Zatiaľ bez hlasov</h2>
+        <ul class="pool-items" id="unranked-items"></ul>
+      </section>
+    </div>
+
+    <aside class="join" aria-labelledby="join-title">
+      <a class="join-qr" id="qr" href="hlasovat.html" aria-label="Otvoriť formulár na zostavenie rebríčka"></a>
+      <h2 id="join-title">Naskenuj kód a zostav svoj rebríček</h2>
+      <p class="join-note" id="join-note" hidden></p>
+      <a class="join-link" id="vote-link" href="hlasovat.html">Otvoriť formulár v tomto zariadení</a>
+    </aside>
+  </main>
+
+  <noscript><p class="notice">Táto stránka potrebuje zapnutý JavaScript.</p></noscript>
+
+  <script src="js/config.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script type="module" src="js/global.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Správa rebríčka</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-admin">
+  <header class="masthead">
+    <h1>Správa rebríčka</h1>
+    <p class="lede" id="summary">Načítavam…</p>
+  </header>
+
+  <main class="admin">
+    <form id="admin-form" class="admin-form">
+      <label for="token">Heslo správcu</label>
+      <input id="token" name="token" type="password" autocomplete="current-password" required>
+      <p class="field-hint">Server ho vypíše pri štarte. Nájdeš ho aj v súbore data/admin-token.txt.</p>
+
+      <div class="admin-actions">
+        <button type="button" class="button" id="export">Stiahnuť hlasy ako CSV</button>
+        <button type="button" class="button button-danger" id="reset">Vymazať všetky hlasy</button>
+      </div>
+      <p class="admin-message" id="message" role="status"></p>
+    </form>
+
+    <p><a class="join-link" href="index.html">Späť na spoločný rebríček</a></p>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

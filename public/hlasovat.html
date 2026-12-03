@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F1F3F8">
+  <title>Zostav svoj rebríček</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-vote">
+  <header class="masthead">
+    <h1 id="title">Zostav svoj rebríček</h1>
+    <p class="lede" id="lede">Načítavam zoznam…</p>
+  </header>
+
+  <main>
+    <section id="load-error" class="notice" hidden>
+      <p>Zoznam sa nepodarilo načítať. Skontroluj pripojenie a skús to znova.</p>
+      <button type="button" class="button" id="reload">Načítať znova</button>
+    </section>
+
+    <div id="form" hidden>
+      <section class="ladder" id="ladder" aria-label="Tvoj rebríček"></section>
+
+      <section class="pool" id="pool" aria-labelledby="pool-title">
+        <h2 id="pool-title">Nezaradené</h2>
+        <div class="pool-items" id="pool-items" role="list" aria-labelledby="pool-title"></div>
+        <p class="pool-empty" id="pool-empty" hidden>Všetko je zaradené. Ťuknutím na položku ju ešte môžeš presunúť.</p>
+      </section>
+
+      <section class="send">
+        <p class="send-hint" id="send-hint"></p>
+        <button type="button" class="button button-primary" id="send" disabled>Odoslať rebríček</button>
+        <p class="send-error" id="send-error" role="alert"></p>
+      </section>
+    </div>
+
+    <section id="done" class="done" hidden>
+      <h2 id="done-title" tabindex="-1">Odoslané. Tvoj rebríček sa započítal.</h2>
+      <p>Pozri sa, ako to vychádza, keď sa spočítajú všetky hlasy.</p>
+      <a class="button button-primary" href="index.html">Pozrieť spoločný rebríček</a>
+    </section>
+  </main>
+
+  <div class="picker" id="picker" role="group" aria-labelledby="picker-label" hidden>
+    <div class="picker-inner">
+      <p class="picker-label" id="picker-label" aria-live="polite"></p>
+      <button type="button" class="picker-close" id="picker-close" aria-label="Zavrieť výber úrovne">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+      <div class="picker-tiers" id="picker-tiers"></div>
+      <button type="button" class="picker-unplace" id="picker-unplace" hidden>Vrátiť medzi nezaradené</button>
+    </div>
+  </div>
+
+  <noscript><p class="notice">Táto stránka potrebuje zapnutý JavaScript.</p></noscript>
+
+  <script src="js/config.js"></script>
+  <script type="module" src="js/vote.js"></script>
+</body>
+</html>

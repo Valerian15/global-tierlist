@@ -1,0 +1,20 @@
+{
+  "name": "global-tierlist",
+  "version": "1.0.0",
+  "description": "Shared live tier list: everyone sorts the same items on their phone, the main page shows the average.",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}

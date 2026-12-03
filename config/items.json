@@ -1,0 +1,17 @@
+{
+  "title": "Rebríček slovenských jedál",
+  "tiers": ["S", "A", "B", "C", "D", "E", "F"],
+  "requireAll": true,
+  "items": [
+    "Bryndzové halušky",
+    "Kapustnica",
+    "Vyprážaný syr",
+    "Segedínsky guláš",
+    "Pirohy",
+    "Zemiakové placky",
+    "Parené buchty",
+    "Šúľance s makom",
+    "Rezeň so zemiakovým šalátom",
+    "Lokše"
+  ]
+}

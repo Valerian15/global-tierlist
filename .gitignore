@@ -1,0 +1,10 @@
+node_modules/
+data/
+*.log
+.DS_Store
+.env
+.dev.vars
+.wrangler/
+
+# Local deploy script with private host addresses
+deploy-to-dell.sh
