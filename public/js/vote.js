@@ -80,7 +80,7 @@ function build() {
   renderHost($('host'), config.host);
   const best = config.tiers[0];
   const worst = config.tiers[config.tiers.length - 1];
-  dom.lede.textContent = `Každú položku zaraď do jednej úrovne. ${best} je najlepšie, ${worst} najhoršie.`;
+  dom.lede.textContent = `Ťukni na položku a vyber, do ktorej úrovne patrí. ${best} je najlepšie, ${worst} najhoršie.`;
 
   config.tiers.forEach((tier, index) => {
     const tone = toneFor(index, config.tiers.length);
@@ -131,9 +131,6 @@ function build() {
 
   render();
   dom.form.hidden = false;
-  // Start with the first item already in hand, so the very first thing a
-  // person sees is the question "where does this one go?".
-  select(poolOrder[0], { moveFocus: false, scroll: false });
 }
 
 function makeDropTarget(node, onDrop) {
@@ -191,16 +188,19 @@ function choose(tier) {
   if (!selectedId || sending || sent) return;
   const id = selectedId;
   const cameFromPool = !placedTier.has(id);
+  // Was the tier picked with the keyboard? Only then does focus move on, so a
+  // touch user never sees the next item highlighted as if it were selected.
+  const viaKeyboard = dom.picker.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
   place(id, tier);
 
-  // While anything is unplaced, hand over the next item straight away, so
-  // the whole list can be done with one tap per item.
-  if (poolOrder.length > 0) {
-    select(poolOrder[0], { moveFocus: false, scroll: false });
-    return;
-  }
+  // Every placement ends here: the next item is picked by hand, nothing is
+  // selected automatically.
   closePicker({ returnFocus: false });
-  if (cameFromPool) {
+  if (poolOrder.length > 0) {
+    // Keyboard users carry on with the next unplaced item.
+    if (viaKeyboard) itemButtons.get(poolOrder[0]).focus({ preventScroll: true });
+    else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  } else if (cameFromPool) {
     // That was the last one: bring the send button into view.
     dom.send.focus({ preventScroll: true });
     scrollIntoSight(dom.send);

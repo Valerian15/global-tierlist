@@ -31,4 +31,6 @@
 - [ ] T050 Replace the placeholder items with the real list (waiting for the organiser)
 - [x] T051 Deploy to Cloudflare and publish the pages on GitHub Pages
 - [x] T052 European flag theme and the optional `host` line (FR-010)
-- [ ] T053 Add the organiser's official emblem as `host.logo` and confirm the exact institute name (waiting for the organiser)
+- [x] T053 Add the faculty emblem as `host.logo` (white PNG from flaw.uniba.sk)
+- [x] T054 Manual item selection: no item is selected automatically, before or after a placement
+- [ ] T055 Confirm the exact institute name and, if possible, get a larger emblem file (waiting for the organiser)

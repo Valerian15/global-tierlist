@@ -148,28 +148,32 @@ p {
 .host {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-  line-height: 1.25;
+  gap: 12px;
+  margin-bottom: 12px;
+  line-height: 1.2;
 }
 
+/* The faculty emblem, white on the blue page. */
 .host-logo {
   flex: none;
   width: auto;
-  height: 44px;
-  max-width: 96px;
+  height: 56px;
+  max-width: 112px;
   object-fit: contain;
 }
 
 .host-text {
   display: grid;
+  gap: 2px;
   min-width: 0;
 }
 
 .host-name {
   color: var(--eu-gold);
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
 
 .host-organisation {
@@ -751,8 +755,12 @@ button.item.is-dragging {
     padding: 22px 0 18px;
   }
 
+  .host {
+    gap: 16px;
+  }
+
   .host-name {
-    font-size: clamp(1.0625rem, 1.3vw, 1.375rem);
+    font-size: clamp(1.625rem, 2.2vw, 2.375rem);
   }
 
   .host-organisation {
@@ -760,8 +768,8 @@ button.item.is-dragging {
   }
 
   .host-logo {
-    height: clamp(48px, 4.4vw, 72px);
-    max-width: 160px;
+    height: clamp(64px, 5.2vw, 92px);
+    max-width: 184px;
   }
 
   .board {
@@ -772,7 +780,7 @@ button.item.is-dragging {
 
   /* Size the rows so the whole ladder fits one projector screen. */
   .page-global .ladder {
-    --key-size: clamp(52px, min(6.4vw, calc((100vh - 280px) / var(--tier-count, 7))), 104px);
+    --key-size: clamp(52px, min(6.4vw, calc((100vh - 320px) / var(--tier-count, 7))), 104px);
   }
 
   .join {

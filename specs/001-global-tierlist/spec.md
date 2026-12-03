@@ -48,7 +48,7 @@ The organiser can wipe all votes before the real event and download the raw vote
 - **FR-007** All visitor-facing text is Slovak.
 - **FR-008** The pages work when served by the app server (same origin) and when hosted as static files elsewhere (for example GitHub Pages) with the API address set in `public/js/config.js`.
 - **FR-009** The server rejects malformed submissions, oversized bodies and floods from a single address.
-- **FR-010** The pages carry the organiser's identity: an optional `host` block in `config/items.json` (name, organisation, logo file inside `public/`) is shown above the title, and the visual theme is the European flag (blue page, ring of twelve gold stars behind the tier ladder). The logo path must stay inside `public/`; no third-party emblem is bundled.
+- **FR-010** The pages carry the organiser's identity: an optional `host` block in `config/items.json` (name, organisation, logo file inside `public/`) is shown above the title, and the visual theme is the European flag (blue page, ring of twelve gold stars behind the tier ladder). The logo path must stay inside `public/`. The faculty emblem was added at the organiser's request (2026-12-03).
 
 ## Out of scope
 
@@ -60,6 +60,6 @@ The organiser can wipe all votes before the real event and download the raw vote
 
 - Seven tiers including E. Remove one line in the config to get S, A, B, C, D, F.
 - Every item must be placed before sending (`requireAll: true`).
-- Placement is one tap per item: the form holds one item at a time and asks for its tier. Tapping a placed item moves it. Mouse users can also drag.
+- Placement is tap the item, then tap its tier. Nothing is selected automatically: after each placement the person picks the next item by hand (organiser's decision, 2026-12-03). Tapping a placed item moves it. Mouse users can also drag.
 - A half-filled form survives the back button. A sent one always starts fresh.
 - Placeholder items ship in the config until the real list arrives.
