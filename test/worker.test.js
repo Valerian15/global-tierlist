@@ -43,7 +43,7 @@ async function startWorker(t) {
       '--inspector-port', String(inspectorPort),
       '--ip', '127.0.0.1',
       '--persist-to', state,
-      '--var', 'ADMIN_TOKEN:tajne-heslo',
+      '--var', 'ADMIN_TOKEN:tajne-heslo-na-testy',
       '--show-interactive-dev-session=false',
     ],
     { cwd: root, stdio: 'ignore', env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } }
@@ -77,7 +77,7 @@ function submit(base, id, placements, extra = {}) {
 
 const firstItem = config.items[0].id;
 const tierOf = (results, id) => results.items.find((item) => item.id === id).tier;
-const admin = { Authorization: 'Bearer tajne-heslo' };
+const admin = { Authorization: 'Bearer tajne-heslo-na-testy' };
 
 test('Cloudflare Worker', { skip: hasWrangler ? false : 'wrangler is not installed' }, async (t) => {
   const base = await startWorker(t);

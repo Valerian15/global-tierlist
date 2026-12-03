@@ -17,10 +17,20 @@ function authHeaders() {
 }
 
 function needToken() {
-  if (tokenInput.value.trim()) return false;
-  say('Najprv zadaj heslo správcu.', true);
-  tokenInput.focus();
-  return true;
+  const token = tokenInput.value.trim();
+  if (!token) {
+    say('Najprv zadaj heslo správcu.', true);
+    tokenInput.focus();
+    return true;
+  }
+  // Letters with diacritics cannot travel in a request header, and no
+  // generated password contains them.
+  if (/[^\x21-\x7e]/.test(token)) {
+    say('Heslo správcu nesedí.', true);
+    tokenInput.focus();
+    return true;
+  }
+  return false;
 }
 
 function explain(status) {

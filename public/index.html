@@ -21,6 +21,10 @@
 
   <main class="board">
     <div class="board-main">
+      <section id="load-error" class="notice" hidden>
+        <p>Stránku sa nepodarilo načítať celú. Skontroluj pripojenie a skús to znova.</p>
+        <button type="button" class="button" id="reload">Načítať znova</button>
+      </section>
       <p class="empty" id="empty" hidden>Zatiaľ tu nič nie je. Naskenuj kód a pošli prvý rebríček.</p>
       <section class="ladder" id="ladder" aria-label="Spoločný rebríček"></section>
       <section class="pool" id="unranked" aria-labelledby="unranked-title" hidden>
@@ -40,6 +44,7 @@
   <noscript><p class="notice">Táto stránka potrebuje zapnutý JavaScript.</p></noscript>
 
   <script src="js/config.js"></script>
+  <script src="js/watchdog.js"></script>
   <script src="vendor/qrcode.js"></script>
   <script type="module" src="js/global.js"></script>
 </body>

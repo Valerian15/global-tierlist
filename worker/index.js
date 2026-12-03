@@ -15,7 +15,7 @@ const MAX_BODY_BYTES = 32 * 1024;
 const MAX_SUBMISSIONS = 50000;
 const MAX_LIVE_CLIENTS = 5000;
 const SUBMISSIONS_PER_MINUTE = 600; // per visitor address: a flood guard, not a quota
-const ADMIN_TRIES_PER_MINUTE = 20;
+const MIN_ADMIN_TOKEN_LENGTH = 16; // long enough that guessing is hopeless without a rate limit
 const BROADCAST_DELAY_MS = 150;
 const SUBMISSION_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -74,7 +74,7 @@ async function sha256(text) {
 // Compares in constant time so the token cannot be guessed byte by byte.
 async function isAdmin(request, env) {
   const expected = typeof env.ADMIN_TOKEN === 'string' ? env.ADMIN_TOKEN.trim() : '';
-  if (!expected) return false;
+  if (expected.length < MIN_ADMIN_TOKEN_LENGTH) return false; // unset or too weak: admin stays closed
   const header = request.headers.get('authorization') || '';
   const given = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
   const [a, b] = await Promise.all([sha256(given), sha256(expected)]);
@@ -84,7 +84,8 @@ async function isAdmin(request, env) {
 }
 
 function publicConfig(env) {
-  const publicUrl = String(env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  let publicUrl = String(env.PUBLIC_URL || '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\/[^/\s]+/i.test(publicUrl)) publicUrl = ''; // not a full address: ignore it
   return {
     title: config.title,
     tiers: config.tiers,
@@ -133,12 +134,10 @@ export default {
           return json(answer.status, answer.body, answer.status === 429 ? { 'Retry-After': '5' } : {});
         }
         case 'POST /api/admin/reset': {
-          if (!(await room.allowAdminTry(address))) return json(429, { error: 'rate_limited' });
           if (!(await isAdmin(request, env))) return json(401, { error: 'unauthorized' });
           return json(200, { ok: true, archived: await room.reset() });
         }
         case 'GET /api/admin/export.csv': {
-          if (!(await room.allowAdminTry(address))) return json(429, { error: 'rate_limited' });
           if (!(await isAdmin(request, env))) return json(401, { error: 'unauthorized' });
           return new Response(await room.exportCsv(), {
             headers: {
@@ -204,7 +203,6 @@ export class TierlistRoom extends DurableObject {
     this.resultsJson = null;
     this.broadcastTimer = null;
     this.submitLimiter = createRateLimiter(SUBMISSIONS_PER_MINUTE);
-    this.adminLimiter = createRateLimiter(ADMIN_TRIES_PER_MINUTE);
 
     // Open pages send "ping" to notice a dead connection. Answering it here
     // does not wake the object up.
@@ -255,10 +253,6 @@ export class TierlistRoom extends DurableObject {
 
   async results() {
     return JSON.parse(this.currentResultsJson());
-  }
-
-  async allowAdminTry(address) {
-    return this.adminLimiter.allow(address);
   }
 
   async submit(body, address) {

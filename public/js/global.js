@@ -3,6 +3,9 @@
 
 import { apiUrl, requestJson, toneFor, el, prefersReducedMotion } from './common.js';
 
+// Tells js/watchdog.js that the page script arrived and is running.
+window.tierlistStarted = true;
+
 const $ = (id) => document.getElementById(id);
 
 const dom = {
@@ -223,6 +226,15 @@ function watchSilence() {
   silenceTimer = setTimeout(connect, SILENCE_MS);
 }
 
+// A heartbeat proves the channel works even when no vote has come in.
+function heardFromServer() {
+  watchSilence();
+  if (applied > 0) {
+    stopPolling();
+    setLive('live');
+  }
+}
+
 function closeChannel() {
   clearTimeout(reconnectTimer);
   clearTimeout(silenceTimer);
@@ -254,7 +266,7 @@ function connectStream() {
     applyLive(event.data);
   });
   stream.addEventListener('ping', () => {
-    if (channel === stream) watchSilence();
+    if (channel === stream) heardFromServer();
   });
   stream.onerror = () => {
     if (channel !== stream) return;
@@ -264,6 +276,9 @@ function connectStream() {
     if (stream.readyState === EventSource.CLOSED) reconnectLater();
   };
   watchSilence();
+  // A proxy can accept the stream and then hold everything back without any
+  // error. Poll until the first message really arrives (applyLive stops it).
+  startPolling();
 }
 
 function connectSocket() {
@@ -287,8 +302,11 @@ function connectSocket() {
   };
   socket.onmessage = (event) => {
     if (channel !== socket) return;
-    watchSilence();
-    if (event.data !== 'pong') applyLive(event.data);
+    if (event.data === 'pong') heardFromServer();
+    else {
+      watchSilence();
+      applyLive(event.data);
+    }
   };
   socket.onclose = () => {
     if (channel !== socket) return;
@@ -299,6 +317,8 @@ function connectSocket() {
     reconnectLater();
   };
   watchSilence();
+  // Same as for the stream: poll until the socket proves it delivers.
+  startPolling();
 }
 
 document.addEventListener('visibilitychange', () => {

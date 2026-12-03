@@ -18,6 +18,8 @@ const MAX_STREAM_CLIENTS = 5000;
 const BROADCAST_DELAY_MS = 150;
 const HEARTBEAT_MS = 20000;
 const SUBMISSION_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
+const MIN_ADMIN_TOKEN_LENGTH = 16; // long enough that guessing is hopeless without a rate limit
+const MAX_STREAM_BACKLOG_BYTES = 256 * 1024;
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -36,7 +38,7 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'no-referrer',
   'X-Frame-Options': 'DENY',
   'Content-Security-Policy':
-    "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    "default-src 'self'; connect-src 'self' https: wss:; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
 };
 
 const CORS_HEADERS = {
@@ -49,7 +51,12 @@ const CORS_HEADERS = {
 // Reads the admin token from the environment, or creates one on first start
 // and keeps it in data/admin-token.txt.
 function resolveAdminToken(dataDir, fromEnv) {
-  if (fromEnv && fromEnv.trim()) return fromEnv.trim();
+  if (fromEnv && fromEnv.trim()) {
+    if (fromEnv.trim().length < MIN_ADMIN_TOKEN_LENGTH) {
+      throw new ConfigError(`ADMIN_TOKEN must be at least ${MIN_ADMIN_TOKEN_LENGTH} characters long.`);
+    }
+    return fromEnv.trim();
+  }
   const tokenFile = path.join(dataDir, 'admin-token.txt');
   try {
     const saved = fs.readFileSync(tokenFile, 'utf8').trim();
@@ -92,7 +99,10 @@ function createApp(options = {}) {
   const publicDir = path.resolve(options.publicDir || path.join(rootDir, 'public'));
   const dataDir = path.resolve(options.dataDir || path.join(rootDir, 'data'));
   const configPath = options.configPath || path.join(rootDir, 'config', 'items.json');
-  const publicUrl = (options.publicUrl || '').trim().replace(/\/+$/, '');
+  let publicUrl = (options.publicUrl || '').trim().replace(/\/+$/, '');
+  if (publicUrl && !/^https?:\/\/[^/\s]+/i.test(publicUrl)) {
+    throw new ConfigError('PUBLIC_URL must be a full address starting with http:// or https://');
+  }
   const trustProxy = Boolean(options.trustProxy);
   const log = options.log || (() => {});
 
@@ -101,7 +111,6 @@ function createApp(options = {}) {
   const loaded = store.load();
   const adminToken = resolveAdminToken(dataDir, options.adminToken);
   const submitLimiter = createRateLimiter(options.submissionsPerMinute || 600);
-  const adminLimiter = createRateLimiter(20);
 
   const streamClients = new Set();
   let resultsJson = null; // cached until the next change
@@ -122,24 +131,38 @@ function createApp(options = {}) {
     return resultsJson;
   }
 
+  // A listener that stopped reading (stalled phone, dead link) would make the
+  // server buffer every update for it. Drop it instead; its page reconnects.
+  function sendToStreams(frame) {
+    for (const client of streamClients) {
+      if (client.writableLength > MAX_STREAM_BACKLOG_BYTES) {
+        streamClients.delete(client);
+        client.destroy();
+        continue;
+      }
+      client.write(frame);
+    }
+  }
+
   function broadcastSoon() {
     resultsJson = null;
     if (broadcastTimer) return;
     broadcastTimer = setTimeout(() => {
       broadcastTimer = null;
-      const frame = `event: results\ndata: ${currentResultsJson()}\n\n`;
-      for (const client of streamClients) client.write(frame);
+      sendToStreams(`event: results\ndata: ${currentResultsJson()}\n\n`);
     }, BROADCAST_DELAY_MS);
   }
 
   const heartbeat = setInterval(() => {
-    for (const client of streamClients) client.write('event: ping\ndata: 1\n\n');
+    sendToStreams('event: ping\ndata: 1\n\n');
   }, HEARTBEAT_MS);
   heartbeat.unref();
 
   function clientAddress(req) {
     if (trustProxy) {
-      const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      // The last entry is the one our own proxy added. Earlier ones are
+      // whatever the visitor chose to send.
+      const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
       if (forwarded) return forwarded;
     }
     return req.socket.remoteAddress || 'unknown';
@@ -267,10 +290,6 @@ function createApp(options = {}) {
         await handleSubmission(req, res);
         return;
       case 'POST /api/admin/reset': {
-        if (!adminLimiter.allow(clientAddress(req))) {
-          sendJson(res, 429, { error: 'rate_limited' });
-          return;
-        }
         if (!isAdmin(req)) {
           sendJson(res, 401, { error: 'unauthorized' });
           return;
@@ -282,10 +301,6 @@ function createApp(options = {}) {
         return;
       }
       case 'GET /api/admin/export.csv': {
-        if (!adminLimiter.allow(clientAddress(req))) {
-          sendJson(res, 429, { error: 'rate_limited' });
-          return;
-        }
         if (!isAdmin(req)) {
           sendJson(res, 401, { error: 'unauthorized' });
           return;
@@ -360,6 +375,7 @@ function createApp(options = {}) {
       }
       const stream = fs.createReadStream(filePath);
       stream.on('error', () => res.destroy());
+      res.on('close', () => stream.destroy());
       stream.pipe(res);
       return;
     }
@@ -413,7 +429,6 @@ function createApp(options = {}) {
     clearInterval(heartbeat);
     clearTimeout(broadcastTimer);
     submitLimiter.stop();
-    adminLimiter.stop();
   });
 
   // Ends the open event streams so server.close() can finish.

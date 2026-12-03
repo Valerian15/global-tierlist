@@ -25,7 +25,7 @@ function startApp(t, overrides = {}) {
   const app = createApp({
     dataDir: overrides.dataDir || path.join(dir, 'data'),
     configPath: overrides.configPath || configPath,
-    adminToken: 'tajne-heslo',
+    adminToken: 'tajne-heslo-na-testy',
     publicUrl: overrides.publicUrl,
     submissionsPerMinute: overrides.submissionsPerMinute,
   });
@@ -213,7 +213,7 @@ test('admin reset needs the token, archives the votes and empties the list', asy
 
   const done = await fetch(`${base}/api/admin/reset`, {
     method: 'POST',
-    headers: { Authorization: 'Bearer tajne-heslo' },
+    headers: { Authorization: 'Bearer tajne-heslo-na-testy' },
   });
   assert.equal(done.status, 200);
   const { archived } = await done.json();
@@ -229,7 +229,7 @@ test('admin export returns CSV with one row per submission', async (t) => {
   await submit(base, 'iiiiiiii-1', full('S', 'A', 'B'));
   assert.equal((await fetch(`${base}/api/admin/export.csv`)).status, 401);
   const response = await fetch(`${base}/api/admin/export.csv`, {
-    headers: { Authorization: 'Bearer tajne-heslo' },
+    headers: { Authorization: 'Bearer tajne-heslo-na-testy' },
   });
   assert.equal(response.status, 200);
   const rows = (await response.text()).replace('﻿', '').trim().split('\r\n');

@@ -1,7 +1,10 @@
 // The fill-out page. Every load is a fresh, empty tier list with its own
 // submission id. Tap an item, then tap a tier.
 
-import { requestJson, plural, toneFor, el } from './common.js';
+import { requestJson, plural, toneFor, el, prefersReducedMotion } from './common.js';
+
+// Tells js/watchdog.js that the page script arrived and is running.
+window.tierlistStarted = true;
 
 const $ = (id) => document.getElementById(id);
 
@@ -65,6 +68,10 @@ function shuffle(list) {
 
 const labelOf = (id) => config.items.find((item) => item.id === id).label;
 
+function scrollIntoSight(node) {
+  node.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
+
 // ---------- building the page ----------
 
 function build() {
@@ -72,7 +79,7 @@ function build() {
   dom.title.textContent = config.title;
   const best = config.tiers[0];
   const worst = config.tiers[config.tiers.length - 1];
-  dom.lede.textContent = `Ťukni na položku a vyber, kam patrí. ${best} je najlepšie, ${worst} najhoršie.`;
+  dom.lede.textContent = `Každú položku zaraď do jednej úrovne. ${best} je najlepšie, ${worst} najhoršie.`;
 
   config.tiers.forEach((tier, index) => {
     const tone = toneFor(index, config.tiers.length);
@@ -97,14 +104,13 @@ function build() {
     dom.pickerTiers.append(pick);
     pickerButtons.set(tier, pick);
   });
-  dom.pickerTiers.style.setProperty('--tier-count', String(config.tiers.length));
 
   for (const item of config.items) {
     const button = el('button', { type: 'button', class: 'item', draggable: 'true' }, item.label);
     button.addEventListener('click', () => {
       if (sending || sent) return;
       if (selectedId === item.id) closePicker({ returnFocus: false });
-      else select(item.id, { moveFocus: true });
+      else select(item.id, { moveFocus: true, scroll: true });
     });
     button.addEventListener('dragstart', (event) => {
       if (sending || sent) {
@@ -124,6 +130,9 @@ function build() {
 
   render();
   dom.form.hidden = false;
+  // Start with the first item already in hand, so the very first thing a
+  // person sees is the question "where does this one go?".
+  select(poolOrder[0], { moveFocus: false, scroll: false });
 }
 
 function makeDropTarget(node, onDrop) {
@@ -183,22 +192,23 @@ function choose(tier) {
   const cameFromPool = !placedTier.has(id);
   place(id, tier);
 
-  // Sorting straight from the pool: move on to the next unplaced item so the
-  // whole list can be done with one tap per item.
-  if (cameFromPool && poolOrder.length > 0) {
-    select(poolOrder[0], { moveFocus: false });
+  // While anything is unplaced, hand over the next item straight away, so
+  // the whole list can be done with one tap per item.
+  if (poolOrder.length > 0) {
+    select(poolOrder[0], { moveFocus: false, scroll: false });
     return;
   }
   closePicker({ returnFocus: false });
-  if (poolOrder.length === 0) {
+  if (cameFromPool) {
+    // That was the last one: bring the send button into view.
     dom.send.focus({ preventScroll: true });
-    dom.send.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    scrollIntoSight(dom.send);
   } else {
     itemButtons.get(id).focus({ preventScroll: true });
   }
 }
 
-function select(id, { moveFocus }) {
+function select(id, { moveFocus, scroll }) {
   selectedId = id;
   const currentTier = placedTier.get(id) || null;
   dom.pickerLabel.textContent = labelOf(id);
@@ -214,7 +224,7 @@ function select(id, { moveFocus }) {
   document.body.style.paddingBottom = `${dom.picker.offsetHeight + 16}px`;
   document.documentElement.style.scrollPaddingBottom = `${dom.picker.offsetHeight + 16}px`;
   renderSelection();
-  itemButtons.get(id).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (scroll) scrollIntoSight(itemButtons.get(id));
   if (moveFocus) {
     const target = (currentTier && pickerButtons.get(currentTier)) || pickerButtons.get(config.tiers[0]);
     target.focus({ preventScroll: true });
@@ -385,10 +395,10 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && selectedId) closePicker({ returnFocus: true });
 });
 
-// A page restored from the back/forward cache would show the old answers.
-// Every visit has to start empty, so load it again.
+// Coming back to an already sent tier list (back button) must start a fresh
+// form. A half-filled one is kept, so a stray back/forward loses nothing.
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted) window.location.reload();
+  if (event.persisted && sent) window.location.reload();
 });
 
 start();
